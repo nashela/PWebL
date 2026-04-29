@@ -30,6 +30,19 @@
         <?php
           }
         ?>
+
+        <?php
+          if (session()->get('role') == 'admin') {
+        ?>
+        <li class="nav-item">
+            <a class="nav-link <?php echo (uri_string() == 'profile') ? "" : "collapsed" ?>" href="profile">
+                <i class="bi bi-person"></i>
+                <span>My Profile</span>
+            </a>
+        </li>
+        <?php
+          }
+        ?>
     </ul>
 
 </aside><!-- End Sidebar-->
