@@ -2,19 +2,22 @@
 <?= $this->section('content') ?>
 
 <?php
-$username = [
-    'name' => 'username',
-    'id' => 'username',
-    'class' => 'form-control',
-    'required' => 'required'
-];
+  $username = [
+      'name' => 'username',
+      'id' => 'username',
+      'class' => 'form-control',
+      'required' => true,
+      'minlength' => 6
+  ];
 
-$password = [
-    'name' => 'password',
-    'id' => 'password',
-    'class' => 'form-control',
-    'required' => 'required'
-];
+  $password = [
+      'name' => 'password',
+      'id' => 'password',
+      'class' => 'form-control',
+      'required' => true,
+      'minlength' => 7
+  ];
+
 ?>
 
       <section class="section register min-vh-100 d-flex flex-column align-items-center justify-content-center py-4">
@@ -50,7 +53,7 @@ $password = [
                     }
                     ?>
 
-                <?= form_open('login', ['class' => 'row g-3 needs-validation', 'novalidate' => '']) ?>
+                <?= form_open('login', ['class' => 'row g-3 needs-validation']) ?>
 
                     <div class="col-12">
                         <label for="yourUsername" class="form-label">Username</label>

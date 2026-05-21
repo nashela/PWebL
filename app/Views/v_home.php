@@ -1,7 +1,20 @@
 <?= $this->extend('layout') ?>
 <?= $this->section('content') ?>
 
-  <table class="table datatable">
+<div class="row">
+    <?php foreach ($products as $key => $item) : ?>         
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+                        <img src="<?= base_url() . "img/" . $item['foto'] ?>" alt="..." width="50%">
+                        <h5 class="card-title"><?= $item['nama'] ?><br><?= $item['harga'] ?><br><?php echo $item['jumlah']; ?></h5>
+                    </div>
+                </div>
+            </div> 
+    <?php endforeach ?> 
+</div>
+
+  <!-- <table class="table datatable">
     <thead>
       <tr>
         <th scope="col">#</th>
@@ -27,5 +40,5 @@
         <td>2014-12-05</td>
       </tr>
       </tbody>
-  </table>
+  </table> -->
   <?= $this->endSection() ?>
