@@ -83,6 +83,14 @@
                     <td>Subtotal</td>
                     <td><?= number_to_currency($total, 'IDR') ?></td>
                 </tr>
+
+                <?php if (!empty($diskon_data) && $diskon_data['persen'] > 0) : ?>
+                    <tr class="text-danger fw-bold text-red">
+                        <td colspan="2"></td>
+                        <td>Diskon</td>
+                        <td><?= number_to_currency($diskon_data['nilai_diskon'], 'IDR') ?> (<?= $diskon_data['persen'] ?>%)</td>
+                    </tr>
+                <?php endif; ?>
                 <tr>
                     <td colspan="2"></td>
                     <td>Total</td>
@@ -99,11 +107,13 @@
 <script>
 $(document).ready(function() {
     let ongkir = 0;
-    let subtotal = <?= $total ?>;
+    let subtotal = <?= $total ?? 0 ?>;
+    let nilaiDiskon = <?= $diskon_data['nilai_diskon'] ?? 0 ?>;
+
     hitungTotal();
 
     function hitungTotal() {
-        let total = subtotal + ongkir;
+        let total = (subtotal - nilaiDiskon) + ongkir;
 
         $("#ongkir").val(ongkir);
         $("#total").text(`IDR ${total.toLocaleString('id-ID')}`);
