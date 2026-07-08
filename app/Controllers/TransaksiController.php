@@ -17,7 +17,7 @@ class TransaksiController extends BaseController
 
     public function __construct()
     {
-        helper(['number', 'form', 'diskon']);
+        helper(['number', 'form', 'promo']);
         $this->cart = service('cart');
         $this->transactionModel = new TransactionModel();
         $this->transactionDetailModel = new TransactionDetailModel(); 
@@ -106,13 +106,21 @@ class TransaksiController extends BaseController
         helper('diskon');
 
         $total_belanja = $this->cart->total();
-        $diskon_data = hitung_diskon($total_belanja);
+
+        $voucher_code = $this->request->getGet('voucher_code') ?? '';
+
+        $biaya_jasa = hitung_biaya_jasa($total_belanja);
+        $voucher_data = hitung_diskon_voucher($total_belanja, $voucher_code);
+        $free_mouse = hitung_free_mouse($total_belanja);
+
         $data = [
-            'items' => $this->cart->contents(),
-            'total' => $this->cart->total(),
-            'diskon_data' => $diskon_data
-            // 'response' => $response,
-            // 'response2' => $response2
+            'items'          => $this->cart->contents(),
+            'total'          => $total_belanja,
+            'biaya_jasa'     => $biaya_jasa,
+            'voucher_code'   => $voucher_code,
+            'diskon_voucher' => $voucher_data['nilai_diskon'],
+            'persen_voucher' => $voucher_data['persen'],
+            'free_mouse'     => $free_mouse
         ];
 
         return view('v_checkout', $data);
@@ -182,28 +190,30 @@ class TransaksiController extends BaseController
         $db = \Config\Database::connect();
         $db->transStart(); 
 
-        $subtotal = 0;
-        foreach ($cartItems as $item) {
-            $subtotal += $item['qty'] * $item['price'];
-        }
-
+        $subtotal = $this->cart->total();
+        $voucher_code = $this->request->getPost('voucher_code') ?? '';
         $ongkir = (int) $this->request->getPost('ongkir');
 
-        $diskon_data = hitung_diskon($subtotal);
+        // Hitung ulang komponen promo di sisi server demi keamanan data
+        $biaya_jasa = hitung_biaya_jasa($subtotal);
+        $voucher_data = hitung_diskon_voucher($subtotal, $voucher_code);
+        $diskon_voucher = $voucher_data['nilai_diskon'];
+        $free_mouse = hitung_free_mouse($subtotal);
 
-        $nilai_diskon = $diskon_data['nilai_diskon'];
-        $persen_diskon = $diskon_data['persen'];
-
-        $total_akhir = ($subtotal - $nilai_diskon) + $ongkir;
+        // Rumus Subtotal
+        $subtotal_promo = ($subtotal + $biaya_jasa) - $diskon_voucher - $free_mouse;
+        $total_akhir = $subtotal_promo + $ongkir;
 
         $transaction = [
-            'username'    => $this->request->getPost('username'),
-            'alamat'      => $this->request->getPost('alamat'),
-            'ongkir'      => $ongkir,
-            'total_harga' => $total_akhir,
-            'diskon_persen' => $persen_diskon,
-            'total_diskon' => $nilai_diskon,
-            'status'      => 0, 
+            'username'       => $this->request->getPost('username'),
+            'alamat'         => $this->request->getPost('alamat'),
+            'ongkir'         => $ongkir,
+            'total_harga'    => $total_akhir,
+            'biaya_jasa'     => $biaya_jasa,
+            'voucher_code'   => $voucher_code,
+            'diskon_voucher' => $diskon_voucher,
+            'free_mouse'     => $free_mouse,
+            'status'         => 0, 
         ];
 
         // insert transaction
